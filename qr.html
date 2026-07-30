@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<title>KUZKOI · QR de acceso</title>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<style>
+  body{margin:0;background:#0C0B0B;color:#F5F1EB;font-family:'Quicksand',system-ui,sans-serif;
+    display:flex;align-items:center;justify-content:center;min-height:100vh;flex-direction:column;gap:24px;}
+  h1{font-size:28px;font-weight:700;letter-spacing:.18em;
+    background:linear-gradient(135deg,#fff 0%,#ffd9da 40%,#E11D24 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;margin:0;}
+  p{color:rgba(245,241,235,.55);font-size:13px;margin:0;letter-spacing:.04em;}
+  .qr-wrap{background:#fff;padding:18px;border-radius:18px;}
+  .url{font-size:13px;color:rgba(245,241,235,.6);background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.1);border-radius:9px;padding:8px 16px;font-family:monospace;}
+  .note{font-size:12px;color:rgba(245,241,235,.38);max-width:320px;text-align:center;line-height:1.6;}
+</style>
+</head>
+<body>
+<h1>KUZKOI</h1>
+<p>Escanea con tu teléfono para ver la carta</p>
+<div class="qr-wrap" id="qr"></div>
+<div class="url" id="url-text"></div>
+<div class="note">Tu teléfono debe estar conectado a la misma red WiFi que esta computadora.</div>
+<script>
+  var url = "http://192.168.100.48:8080/";
+  document.getElementById('url-text').textContent = url;
+  new QRCode(document.getElementById('qr'), {
+    text: url, width: 260, height: 260,
+    colorDark: '#0C0B0B', colorLight: '#ffffff'
+  });
+</script>
+</body>
+</html>

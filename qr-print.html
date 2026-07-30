@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>KUZKOI · QR por Mesa</title>
+<script src="js/vendor/qrcode.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #f5f0eb;
+    color: #1a0a0a;
+    padding: 32px 24px;
+  }
+
+  /* ── Controles (solo en pantalla) ── */
+  .controls {
+    max-width: 700px;
+    margin: 0 auto 32px;
+    background: #fff;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 4px 20px rgba(0,0,0,.08);
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .ctrl-group { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 180px; }
+  .ctrl-group label { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #888; }
+  .ctrl-group input {
+    height: 44px; border: 1.5px solid #e0d8d0; border-radius: 10px;
+    padding: 0 14px; font-size: 15px; font-weight: 600; color: #1a0a0a;
+    background: #faf8f5; outline: none;
+  }
+  .ctrl-group input:focus { border-color: #E11D24; }
+  .btn-print {
+    height: 44px; padding: 0 24px; border-radius: 10px;
+    background: #E11D24; color: #fff; font-size: 15px; font-weight: 700;
+    letter-spacing: .02em; border: none; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(225,29,36,.4);
+    transition: .18s;
+    white-space: nowrap;
+  }
+  .btn-print:hover { background: #B3151B; transform: translateY(-2px); }
+
+  /* ── Grid de tarjetas ── */
+  .grid {
+    max-width: 780px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 18px;
+    padding: 24px 20px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 4px 18px rgba(0,0,0,.07);
+    border: 1.5px solid #ede8e3;
+    page-break-inside: avoid;
+  }
+
+  .card-logo {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .18em;
+    color: #E11D24;
+    text-transform: uppercase;
+  }
+
+  .card-divider {
+    width: 40px; height: 2px;
+    background: linear-gradient(90deg, #E11D24, #B3151B);
+    border-radius: 999px;
+  }
+
+  .card-qr { line-height: 0; border-radius: 10px; overflow: hidden; }
+  .card-qr canvas, .card-qr img { border-radius: 8px; }
+
+  .card-mesa {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: .04em;
+    color: #1a0a0a;
+  }
+
+  .card-hint {
+    font-size: 11px;
+    color: #aaa;
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  /* ── Print ── */
+  @media print {
+    body { background: #fff; padding: 16px; }
+    .controls { display: none !important; }
+    .grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .card { box-shadow: none; border-color: #ddd; }
+  }
+</style>
+</head>
+<body>
+
+<div class="controls">
+  <div class="ctrl-group">
+    <label>URL del menú</label>
+    <input type="text" id="baseUrl" value="https://nick-jj.github.io/KUSKOI/" />
+  </div>
+  <div class="ctrl-group" style="max-width:110px">
+    <label>Número de mesas</label>
+    <input type="number" id="numMesas" value="6" min="1" max="50" />
+  </div>
+  <button class="btn-print" onclick="generate()">⟳ Generar</button>
+  <button class="btn-print" style="background:#1a0a0a;box-shadow:none" onclick="window.print()">🖨 Imprimir / PDF</button>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<script>
+function generate() {
+  const base = document.getElementById('baseUrl').value.trim().replace(/\/?$/, '/');
+  const n    = Math.max(1, Math.min(50, parseInt(document.getElementById('numMesas').value) || 6));
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+
+  for (let i = 1; i <= n; i++) {
+    const url = base + '?mesa=' + i;
+
+    const card = document.createElement('div');
+    card.className = 'card';
+
+    card.innerHTML = `
+      <div class="card-logo">KUZKOI</div>
+      <div class="card-divider"></div>
+      <div class="card-qr" id="qr-${i}"></div>
+      <div class="card-mesa">Mesa ${i}</div>
+      <div class="card-hint">Escanea para ver el menú<br>y hacer tu pedido</div>
+    `;
+
+    grid.appendChild(card);
+
+    new QRCode(document.getElementById('qr-' + i), {
+      text: url,
+      width: 180,
+      height: 180,
+      colorDark: '#110203',
+      colorLight: '#ffffff',
+      correctLevel: QRCode.CorrectLevel.M,
+    });
+  }
+}
+
+// Generar al cargar
+window.addEventListener('load', generate);
+</script>
+</body>
+</html>
